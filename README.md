@@ -56,8 +56,8 @@ The page (`index.html`, Uzbek UI) talks to four small PHP endpoints in `backend/
 ## 🧭 How to Use
 
 1. 🌐 Open the home page.
-2. ✍️ Type a name (**Ism**) and an age (**Yosh**) and press **Qo'shish** (Add).
-3. ✏️ Press the blue pencil button on a row, change the values and press **Saqlash** (Save).
+2. ✍️ Type a name (**Ism**) and an age (**Yoş**) and press **Qöşiş** (Add).
+3. ✏️ Press the blue pencil button on a row, change the values and press **Saqlaş** (Save).
 4. 🗑️ Press the red trash button and confirm to delete a user.
 
 > ⚠️ There is no login: anyone who can open the page can change the data. Run it locally or put it behind authentication before you publish it.

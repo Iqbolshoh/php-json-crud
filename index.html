@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Foydalanuvchilar Boshqaruv Tizimi</title>
+    <title>Foydalanuvçilar Boşqaruv Tizimi</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="./css/style.css">
 </head>
@@ -12,32 +12,32 @@
 <body>
     <div class="container">
         <header>
-            <h1>Foydalanuvchilar Boshqaruv Tizimi</h1>
-            <p class="app-description">Foydalanuvchilarni qo'shing, tahrirlang va boshqaring</p>
+            <h1>Foydalanuvçilar Boşqaruv Tizimi</h1>
+            <p class="app-description">Foydalanuvçilarni qöşing, tahrirlang va boşqaring</p>
         </header>
 
         <div class="app-content">
             <section class="form-section">
-                <h2 class="section-title"><i class="fas fa-user-plus"></i> Yangi Foydalanuvchi</h2>
+                <h2 class="section-title"><i class="fas fa-user-plus"></i> Yangi Foydalanuvçi</h2>
                 <form id="userForm">
                     <div class="form-group">
                         <label for="name">Ism</label>
-                        <input type="text" name="name" placeholder="Foydalanuvchi ismini kiriting">
+                        <input type="text" name="name" placeholder="Foydalanuvçi ismini kiriting">
                     </div>
                     <div class="form-group">
-                        <label for="age">Yosh</label>
-                        <input type="number" name="age" placeholder="Foydalanuvchi yoshini kiriting">
+                        <label for="age">Yoş</label>
+                        <input type="number" name="age" placeholder="Foydalanuvçi yoşini kiriting">
                     </div>
-                    <button type="submit" class="btn btn-block">Qo'shish</button>
+                    <button type="submit" class="btn btn-block">Qöşiş</button>
                 </form>
             </section>
 
             <section class="users-section">
-                <h2 class="section-title"><i class="fas fa-users"></i> Foydalanuvchilar Ro'yxati</h2>
+                <h2 class="section-title"><i class="fas fa-users"></i> Foydalanuvçilar Röyxati</h2>
                 <ul class="user-list" id="userList">
                     <li class="empty-state">
                         <i class="fas fa-user-slash"></i>
-                        <p>Hozircha foydalanuvchilar mavjud emas</p>
+                        <p>Hozirça foydalanuvçilar mavjud emas</p>
                     </li>
                 </ul>
             </section>
@@ -48,7 +48,7 @@
     <div class="modal" id="editModal">
         <div class="modal-content">
             <button class="close-modal" id="closeModal">&times;</button>
-            <h2 class="modal-title">Foydalanuvchini Tahrirlash</h2>
+            <h2 class="modal-title">Foydalanuvçini Tahrirlaş</h2>
             <form id="editForm">
                 <input type="hidden" id="editId">
                 <div class="form-group">
@@ -56,10 +56,10 @@
                     <input type="text" name="name" placeholder="Yangi ism kiriting">
                 </div>
                 <div class="form-group">
-                    <label for="editAge">Yosh</label>
-                    <input type="number" name="age" placeholder="Yangi yosh kiriting">
+                    <label for="editAge">Yoş</label>
+                    <input type="number" name="age" placeholder="Yangi yoş kiriting">
                 </div>
-                <button type="submit" class="btn btn-block btn-edit">Saqlash</button>
+                <button type="submit" class="btn btn-block btn-edit">Saqlaş</button>
             </form>
         </div>
     </div>
@@ -111,7 +111,7 @@
                         userList.innerHTML = `
                     <li class="empty-state">
                         <i class="fas fa-user-slash"></i>
-                        <p>Hozircha foydalanuvchilar mavjud emas</p>
+                        <p>Hozirça foydalanuvçilar mavjud emas</p>
                     </li>
                 `;
                         return;
@@ -123,7 +123,7 @@
                         li.innerHTML = `
                     <div class="user-info">
                         <div class="user-name">${user.name}</div>
-                        <div class="user-age">${user.age} yosh</div>
+                        <div class="user-age">${user.age} yoş</div>
                     </div>
                     <div class="user-actions">
                         <button class="btn btn-edit edit-btn" id="${user.id}">
@@ -160,7 +160,7 @@
                     userList.innerHTML = `
                 <li class="empty-state">
                     <i class="fas fa-exclamation-triangle"></i>
-                    <p>Foydalanuvchilarni yuklashda xatolik yuz berdi</p>
+                    <p>Foydalanuvçilarni yuklaşda xatolik yuz berdi</p>
                 </li>
             `;
                 });
@@ -190,12 +190,12 @@
                         userForm.reset();
                         loadUsers(); // Ro'yxatni yangilash
                     } else {
-                        alert('Foydalanuvchi qo\'shishda xatolik: ' + response.message);
+                        alert('Foydalanuvçi qöşişda xatolik: ' + response.message);
                     }
                 })
                 .catch(error => {
                     console.error('Xatolik:', error);
-                    alert('Foydalanuvchi qo\'shishda xatolik yuz berdi');
+                    alert('Foydalanuvçi qöşişda xatolik yuz berdi');
                 });
         });
 
@@ -223,18 +223,18 @@
                         closeEditModal();
                         loadUsers(); // Ro'yxatni yangilash
                     } else {
-                        alert('Tahrirlashda xatolik: ' + response.message);
+                        alert('Tahrirlaşda xatolik: ' + response.message);
                     }
                 })
                 .catch(error => {
                     console.error('Xatolik:', error);
-                    alert('Tahrirlashda xatolik yuz berdi');
+                    alert('Tahrirlaşda xatolik yuz berdi');
                 });
         });
 
         // Foydalanuvchini o'chirish
         function deleteUser(userId) {
-            if (!confirm('Bu foydalanuvchini rostdan ham o\'chirmoqchimisiz?')) return;
+            if (!confirm('Bu foydalanuvçini rostdan ham öçirmoqçimisiz?')) return;
 
             fetch('backend/user/delete.php', {
                 method: 'POST',
@@ -248,12 +248,12 @@
                     if (response.success) {
                         loadUsers(); // Ro'yxatni yangilash
                     } else {
-                        alert('O\'chirishda xatolik: ' + response.message);
+                        alert('Öçirişda xatolik: ' + response.message);
                     }
                 })
                 .catch(error => {
                     console.error('Xatolik:', error);
-                    alert('O\'chirishda xatolik yuz berdi');
+                    alert('Öçirişda xatolik yuz berdi');
                 });
         }
 

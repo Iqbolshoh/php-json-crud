@@ -8,7 +8,7 @@ if (isset($data['id'])) {
     if (empty($data['id'])) {
         echo json_encode([
             'success' => false,
-            'message' => 'ID maydoni to\'ldirilishi shart.'
+            'message' => 'ID maydoni töldirilişi şart.'
         ]);
         exit;
     }
@@ -18,7 +18,7 @@ if (isset($data['id'])) {
     if (!is_numeric($id)) {
         echo json_encode([
             'success' => false,
-            'message' => 'ID raqam bo\'lishi kerak.'
+            'message' => 'ID raqam bölişi kerak.'
         ]);
         exit;
     }
@@ -34,7 +34,7 @@ if (isset($data['id'])) {
             file_put_contents('../data/users.json', json_encode($allUsers, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
             echo json_encode([
                 'success' => true,
-                'message' => 'Foydalanuvchi muvaffaqiyatli o\'chirildi.'
+                'message' => 'Foydalanuvçi muvaffaqiyatli öçirildi.'
             ]);
             exit;
         }
@@ -42,14 +42,14 @@ if (isset($data['id'])) {
 
     echo json_encode([
         'success' => false,
-        'message' => 'Foydalanuvchi topilmadi.'
+        'message' => 'Foydalanuvçi topilmadi.'
     ]);
     exit;
 
 } else {
     echo json_encode([
         'success' => false,
-        'message' => 'ID maydoni to\'ldirilishi shart.'
+        'message' => 'ID maydoni töldirilişi şart.'
     ]);
     exit;
 }
