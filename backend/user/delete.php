@@ -1,55 +1,21 @@
 <?php
 
-header('Content-Type: application/json; charset=utf-8');
+require __DIR__ . '/../lib.php';
 
-$data = json_decode(file_get_contents('php://input'), true);
+requirePost();
+$id = validateId(readJsonBody());
 
-if (isset($data['id'])) {
-    if (empty($data['id'])) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'ID maydoni töldirilişi şart.'
-        ]);
-        exit;
+$result = changeUsers(function (array &$users) use ($id): array {
+    $index = findUserIndex($users, $id);
+    if ($index === null) {
+        return ['success' => false];
     }
+    array_splice($users, $index, 1);
 
-    $id = $data['id'];
+    return ['success' => true];
+});
 
-    if (!is_numeric($id)) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'ID raqam bölişi kerak.'
-        ]);
-        exit;
-    }
-
-    $allUsers = [];
-    if (file_exists('../data/users.json') && filesize('../data/users.json') > 0) {
-        $allUsers = json_decode(file_get_contents('../data/users.json'), true);
-    }
-
-    foreach ($allUsers as $key => $user) {
-        if ($user['id'] == $id) {
-            unset($allUsers[$key]);
-            file_put_contents('../data/users.json', json_encode($allUsers, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-            echo json_encode([
-                'success' => true,
-                'message' => 'Foydalanuvçi muvaffaqiyatli öçirildi.'
-            ]);
-            exit;
-        }
-    }
-
-    echo json_encode([
-        'success' => false,
-        'message' => 'Foydalanuvçi topilmadi.'
-    ]);
-    exit;
-
-} else {
-    echo json_encode([
-        'success' => false,
-        'message' => 'ID maydoni töldirilişi şart.'
-    ]);
-    exit;
+if (!$result['success']) {
+    respond(false, 'Foydalanuvçi topilmadi.', [], 404);
 }
+respond(true, 'Foydalanuvçi muvaffaqiyatli öçirildi.');

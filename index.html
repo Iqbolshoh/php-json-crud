@@ -22,11 +22,11 @@
                 <form id="userForm">
                     <div class="form-group">
                         <label for="name">Ism</label>
-                        <input type="text" name="name" placeholder="Foydalanuvçi ismini kiriting">
+                        <input type="text" id="name" name="name" placeholder="Foydalanuvçi ismini kiriting" required maxlength="100" autocomplete="off">
                     </div>
                     <div class="form-group">
                         <label for="age">Yoş</label>
-                        <input type="number" name="age" placeholder="Foydalanuvçi yoşini kiriting">
+                        <input type="number" id="age" name="age" placeholder="Foydalanuvçi yoşini kiriting" required min="0" max="120" step="1">
                     </div>
                     <button type="submit" class="btn btn-block">Qöşiş</button>
                 </form>
@@ -45,19 +45,18 @@
     </div>
 
     <!-- Edit User Modal -->
-    <div class="modal" id="editModal">
+    <div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
         <div class="modal-content">
-            <button class="close-modal" id="closeModal">&times;</button>
-            <h2 class="modal-title">Foydalanuvçini Tahrirlaş</h2>
+            <button type="button" class="close-modal" id="closeModal" aria-label="Yopiş">&times;</button>
+            <h2 class="modal-title" id="editTitle">Foydalanuvçini Tahrirlaş</h2>
             <form id="editForm">
-                <input type="hidden" id="editId">
                 <div class="form-group">
                     <label for="editName">Ism</label>
-                    <input type="text" name="name" placeholder="Yangi ism kiriting">
+                    <input type="text" id="editName" name="name" placeholder="Yangi ism kiriting" required maxlength="100" autocomplete="off">
                 </div>
                 <div class="form-group">
                     <label for="editAge">Yoş</label>
-                    <input type="number" name="age" placeholder="Yangi yoş kiriting">
+                    <input type="number" id="editAge" name="age" placeholder="Yangi yoş kiriting" required min="0" max="120" step="1">
                 </div>
                 <button type="submit" class="btn btn-block btn-edit">Saqlaş</button>
             </form>
@@ -83,6 +82,7 @@
             editNameInput.value = user.name;
             editAgeInput.value = user.age;
             editModal.style.display = 'flex';
+            editNameInput.focus();
         }
 
         // Close the edit modal
@@ -99,12 +99,24 @@
                 closeEditModal();
             }
         });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && editModal.style.display === 'flex') {
+                closeEditModal();
+            }
+        });
+
+        // Escape text before it goes into innerHTML, so a name like <img onerror=...> is shown, not run
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[ch]);
+        }
 
         function loadUsers() {
             fetch('backend/user/get.php')
                 .then(res => res.json())
                 .then(response => {
-                    const users = response;
+                    const users = Array.isArray(response) ? response : Object.values(response || {});
                     userList.innerHTML = '';
 
                     if (users.length === 0) {
@@ -122,14 +134,14 @@
                         li.className = 'user-item';
                         li.innerHTML = `
                     <div class="user-info">
-                        <div class="user-name">${user.name}</div>
-                        <div class="user-age">${user.age} yoş</div>
+                        <div class="user-name">${escapeHtml(user.name)}</div>
+                        <div class="user-age">${escapeHtml(user.age)} yoş</div>
                     </div>
                     <div class="user-actions">
-                        <button class="btn btn-edit edit-btn" id="${user.id}">
+                        <button type="button" class="btn btn-edit edit-btn" data-id="${escapeHtml(user.id)}" aria-label="Tahrirlaş">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button class="btn btn-danger delete-btn" id="${user.id}">
+                        <button type="button" class="btn btn-danger delete-btn" data-id="${escapeHtml(user.id)}" aria-label="Öçiriş">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -140,7 +152,7 @@
                     // Edit buttons
                     document.querySelectorAll('.edit-btn').forEach(btn => {
                         btn.addEventListener('click', function () {
-                            const userId = this.getAttribute('id');
+                            const userId = this.dataset.id;
                             const user = users.find(u => u.id == userId);
                             if (user) openEditModal(user);
                         });
@@ -149,7 +161,7 @@
                     // Delete buttons
                     document.querySelectorAll('.delete-btn').forEach(btn => {
                         btn.addEventListener('click', function () {
-                            const userId = this.getAttribute('id');
+                            const userId = this.dataset.id;
                             deleteUser(userId);
                         });
                     });
@@ -171,10 +183,10 @@
             e.preventDefault();
 
             const formData = new FormData(userForm);
+            // The server assigns the id
             const data = {
-                id: Date.now(),
-                name: formData.get('name'),
-                age: parseInt(formData.get('age'))
+                name: formData.get('name').trim(),
+                age: formData.get('age')
             };
 
             fetch('backend/user/add.php', {
@@ -206,8 +218,8 @@
             const formData = new FormData(editForm);
             const data = {
                 id: currentEditId,
-                name: formData.get('name'),
-                age: parseInt(formData.get('age'))
+                name: formData.get('name').trim(),
+                age: formData.get('age')
             };
 
             fetch('backend/user/update.php', {
@@ -241,7 +253,7 @@
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ id: userId })
+                body: JSON.stringify({ id: Number(userId) })
             })
                 .then(res => res.json())
                 .then(response => {

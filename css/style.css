@@ -37,8 +37,10 @@ header {
 
 h1 {
     color: var(--primary-color);
-    font-size: 2.5rem;
+    font-size: clamp(1.6rem, 6vw, 2.5rem);
+    line-height: 1.25;
     margin-bottom: 10px;
+    overflow-wrap: anywhere;
 }
 
 .app-description {
@@ -162,6 +164,8 @@ input:focus {
 
 .user-info {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .user-name {
@@ -207,6 +211,7 @@ input:focus {
     z-index: 1000;
     justify-content: center;
     align-items: center;
+    padding: 16px;
 }
 
 .modal-content {
@@ -243,6 +248,27 @@ input:focus {
 @media (max-width: 768px) {
     .app-content {
         flex-direction: column;
+    }
+
+    .form-section,
+    .users-section {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 16px;
+    }
+
+    .form-section,
+    .users-section,
+    .modal-content {
+        padding: 20px;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
     }
 }
 

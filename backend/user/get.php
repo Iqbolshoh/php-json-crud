@@ -1,9 +1,10 @@
 <?php
 
-header('Content-Type: application/json; charset=utf-8');
+require __DIR__ . '/../lib.php';
 
-$users = file_get_contents('../data/users.json');
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    header('Allow: GET');
+    respond(false, 'Faqat GET sörovi qabul qilinadi.', [], 405);
+}
 
-// Check user role
-
-echo $users;
+echo json_encode(readUsers(), JSON_UNESCAPED_UNICODE);
