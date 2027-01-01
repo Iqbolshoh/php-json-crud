@@ -28,10 +28,12 @@ The page (`index.html`, Uzbek UI) talks to four small PHP endpoints in `backend/
 
 - ➕ **Add users** with a name and an age; the list refreshes right away.
 - 📋 **User list** loaded from `backend/user/get.php`, with edit and delete buttons on every row.
-- ✏️ **Edit in a modal** that is pre-filled with the current values; it closes with ✕ or a click outside.
+- ✏️ **Edit in a modal** that is pre-filled with the current values; it closes with ✕, Esc or a click outside.
 - 🗑️ **Delete** after a browser confirmation.
 - 📭 **Empty state** when there are no users, and an error state when the list cannot be loaded.
-- 🧪 **Server-side checks** — the id must be a number, the name a string and the age a number from 0 to 120; bad requests get `{"success": false, "message": "..."}`.
+- 🧪 **Validation on both sides** — the name is required (trimmed, up to 100 characters) and the age is a whole number from 0 to 120; the browser checks the form first and the server answers bad requests with a 4xx status and `{"success": false, "message": "..."}`.
+- 🛡️ **Safe output** — names are escaped before they are shown, so text like `<img onerror=...>` is displayed, not run.
+- 🔒 **Locked writes** — every change is a read-modify-write under one exclusive file lock, and the file always stays a JSON list.
 - 💾 **JSON file storage** — no database to set up.
 - 📱 **Responsive** — the two cards stack on screens up to 768 px wide.
 
@@ -46,6 +48,8 @@ The page (`index.html`, Uzbek UI) talks to four small PHP endpoints in `backend/
 | ![Add form](./screenshots/add-filled.webp) | ![User added](./screenshots/added.webp) |
 | **Edit modal** | **User updated** |
 | ![Edit modal](./screenshots/edit-modal.webp) | ![User updated](./screenshots/updated.webp) |
+| **HTML in a name is shown as text** | |
+| ![Escaped name](./screenshots/xss-escaped.webp) | |
 
 ### 📱 Mobile
 
@@ -88,16 +92,16 @@ On Apache or Nginx, copy the folder into your web root. The web server user need
 
 ## 🔌 API
 
-All endpoints live in `backend/user/` and return JSON. The write endpoints read a JSON request body.
+All endpoints live in `backend/user/` and return JSON. The write endpoints accept only `POST` with a JSON request body.
 
-| Endpoint | Body | Does |
-| --- | --- | --- |
-| `get.php` | — | Returns every user |
-| `add.php` | `{id, name, age}` | Adds a user (the page uses `Date.now()` as the id) |
-| `update.php` | `{id, name, age}` | Changes the name and age of the user with that id |
-| `delete.php` | `{id}` | Deletes the user with that id |
+| Endpoint | Method | Body | Does |
+| --- | --- | --- | --- |
+| `get.php` | GET | — | Returns every user as a JSON list |
+| `add.php` | POST | `{name, age}` | Adds a user; the server assigns the next free id (`201`) |
+| `update.php` | POST | `{id, name, age}` | Changes the name and age of the user with that id (`404` if there is none) |
+| `delete.php` | POST | `{id}` | Deletes the user with that id (`404` if there is none) |
 
-Write endpoints answer `{"success": true|false, "message": "..."}`; `add.php` and `update.php` also return the saved `data`.
+Write endpoints answer `{"success": true|false, "message": "..."}`; `add.php` and `update.php` also return the saved `data`. Errors use `400` (bad JSON), `405` (wrong method), `404` (unknown id) and `422` (invalid fields).
 
 ## 🗂 Structure
 
@@ -107,6 +111,7 @@ php-json-crud/
 ├── css/
 │   └── style.css         # Styles (cards, list, modal, 768 px breakpoint)
 ├── backend/
+│   ├── lib.php           # Shared helpers: JSON responses, validation, locked file access
 │   ├── user/
 │   │   ├── get.php       # List users
 │   │   ├── add.php       # Add a user

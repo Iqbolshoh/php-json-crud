@@ -1,80 +1,20 @@
 <?php
 
-header('Content-Type: application/json; charset=utf-8');
+require __DIR__ . '/../lib.php';
 
-$data = json_decode(file_get_contents('php://input'), true);
+requirePost();
+$user = validateUser(readJsonBody());
 
-if (isset($data['id']) && isset($data['name']) && isset($data['age'])) {
-
-    if (empty($data['id']) || empty($data['name']) || empty($data['age'])) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'ID, Ism va Yoş maydonlari töldirilişi şart.'
-        ]);
-        exit;
+$result = changeUsers(function (array &$users) use ($user): array {
+    // The server picks the id, so two users can never share one.
+    $maxId = 0;
+    foreach ($users as $existing) {
+        $maxId = max($maxId, (int) ($existing['id'] ?? 0));
     }
+    $user = ['id' => $maxId + 1] + $user;
+    $users[] = $user;
 
-    $id = $data['id'];
-    $name = $data['name'];
-    $age = $data['age'];
+    return ['success' => true, 'message' => 'Foydalanuvçi muvaffaqiyatli qöşildi.', 'data' => $user];
+});
 
-    if (!is_numeric($id)) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'ID raqam bölişi kerak.'
-        ]);
-        exit;
-    }
-
-    if (!is_string($name)) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'Ism matn bölişi kerak.'
-        ]);
-        exit;
-    }
-
-    if (is_numeric($age)) {
-        if ($age < 0 || $age > 120) {
-            echo json_encode([
-                'success' => false,
-                'message' => 'Yoş 0 dan 120 gaça bölişi kerak.'
-            ]);
-            exit;
-        }
-    } else {
-        echo json_encode([
-            'success' => false,
-            'message' => 'Yoş raqam bölişi kerak.'
-        ]);
-        exit;
-    }
-
-    $allUsers = [];
-    if (file_exists('../data/users.json') && filesize('../data/users.json') > 0) {
-        $allUsers = json_decode(file_get_contents('../data/users.json'), true);
-    }
-
-    $allUsers[] = [
-        'id' => $id,
-        'name' => $name,
-        'age' => $age
-    ];
-
-    file_put_contents('../data/users.json', json_encode($allUsers, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-    echo json_encode([
-        'success' => true,
-        'message' => 'Foydalanuvçi muvaffaqiyatli qöşildi.',
-        'data' => [
-            'id' => $id,
-            'name' => $name,
-            'age' => $age
-        ]
-    ]);
-} else {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Notöğri sörov yuborildi.'
-    ]);
-    exit;
-}
+respond(true, $result['message'], ['data' => $result['data']], 201);
