@@ -73,11 +73,11 @@
         let currentEditId = null;
         let users = [];
 
-        // DOM elementlari
+        // Edit form inputs
         const editNameInput = document.querySelector('#editForm input[name="name"]');
         const editAgeInput = document.querySelector('#editForm input[name="age"]');
 
-        // Modalni ochish
+        // Open the edit modal
         function openEditModal(user) {
             currentEditId = user.id;
             editNameInput.value = user.name;
@@ -85,14 +85,14 @@
             editModal.style.display = 'flex';
         }
 
-        // Modalni yopish
+        // Close the edit modal
         function closeEditModal() {
             editModal.style.display = 'none';
             currentEditId = null;
             editForm.reset();
         }
 
-        // Modalni yopish (X tugmasi va tashqariga bosganda)
+        // Close the modal with the X button or a click outside it
         closeModal.addEventListener('click', closeEditModal);
         editModal.addEventListener('click', function (e) {
             if (e.target === editModal) {
@@ -137,7 +137,7 @@
                         userList.appendChild(li);
                     });
 
-                    // Edit tugmalar
+                    // Edit buttons
                     document.querySelectorAll('.edit-btn').forEach(btn => {
                         btn.addEventListener('click', function () {
                             const userId = this.getAttribute('id');
@@ -146,7 +146,7 @@
                         });
                     });
 
-                    // Delete tugmalar
+                    // Delete buttons
                     document.querySelectorAll('.delete-btn').forEach(btn => {
                         btn.addEventListener('click', function () {
                             const userId = this.getAttribute('id');
@@ -156,7 +156,7 @@
 
                 })
                 .catch(error => {
-                    console.error('Foydalanuvchilarni yuklashda xatolik:', error);
+                    console.error('Failed to load users:', error);
                     userList.innerHTML = `
                 <li class="empty-state">
                     <i class="fas fa-exclamation-triangle"></i>
@@ -166,7 +166,7 @@
                 });
         }
 
-        // Foydalanuvchi qo'shish
+        // Add a user
         userForm.addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -188,18 +188,18 @@
                 .then(response => {
                     if (response.success) {
                         userForm.reset();
-                        loadUsers(); // Ro'yxatni yangilash
+                        loadUsers(); // Refresh the list
                     } else {
                         alert('Foydalanuvçi qöşişda xatolik: ' + response.message);
                     }
                 })
                 .catch(error => {
-                    console.error('Xatolik:', error);
+                    console.error('Request failed:', error);
                     alert('Foydalanuvçi qöşişda xatolik yuz berdi');
                 });
         });
 
-        // Foydalanuvchini tahrirlash
+        // Update a user
         editForm.addEventListener('submit', function (e) {
             e.preventDefault();
 
@@ -221,18 +221,18 @@
                 .then(response => {
                     if (response.success) {
                         closeEditModal();
-                        loadUsers(); // Ro'yxatni yangilash
+                        loadUsers(); // Refresh the list
                     } else {
                         alert('Tahrirlaşda xatolik: ' + response.message);
                     }
                 })
                 .catch(error => {
-                    console.error('Xatolik:', error);
+                    console.error('Request failed:', error);
                     alert('Tahrirlaşda xatolik yuz berdi');
                 });
         });
 
-        // Foydalanuvchini o'chirish
+        // Delete a user
         function deleteUser(userId) {
             if (!confirm('Bu foydalanuvçini rostdan ham öçirmoqçimisiz?')) return;
 
@@ -246,18 +246,18 @@
                 .then(res => res.json())
                 .then(response => {
                     if (response.success) {
-                        loadUsers(); // Ro'yxatni yangilash
+                        loadUsers(); // Refresh the list
                     } else {
                         alert('Öçirişda xatolik: ' + response.message);
                     }
                 })
                 .catch(error => {
-                    console.error('Xatolik:', error);
+                    console.error('Request failed:', error);
                     alert('Öçirişda xatolik yuz berdi');
                 });
         }
 
-        // Dastur ishga tushganda foydalanuvchilarni yuklash
+        // Load the users when the page opens
         loadUsers();
     </script>
 </body>
